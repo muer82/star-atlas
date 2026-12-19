@@ -1,0 +1,99 @@
+name: Bug Report / 问题反馈
+description: 报告可复现的功能异常、崩溃、界面问题或兼容性问题。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索已有 Issue。
+
+        **请不要粘贴**真实的 PAT / Token、含 `token/` 的私有加速链接、私有仓库地址、签名密钥或未脱敏的个人信息。安全漏洞请按仓库 `SECURITY.md` 私下报告，不要公开开 Issue。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 用一两句话说明发生了什么，以及为什么这是问题。
+      placeholder: 例如：点击“继续下载”后进度一直停在 0%，但文件实际已完整。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序写出最小复现步骤；如与某个 GitHub 公开仓库或链接有关，请给出链接。
+      placeholder: |
+        1. 首次启动并完成连通性诊断
+        2. 在“加速”页粘贴……
+        3. 点击……
+        4. 观察到……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: 你期望发生什么？
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      placeholder: 实际发生了什么？如有报错文案请完整粘贴。
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: 应用版本 / 构建来源
+      description: 设置页底部显示的版本，或 Release 标签 / commit。
+      placeholder: 0.1.0（v0.1.0 Release / main @ abcdef1）
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统
+      description: 手机品牌/型号、Android 版本、ROM；模拟器请注明。
+      placeholder: 例如：Pixel 8 / Android 16；或 Android 15 x86_64 模拟器
+    validations:
+      required: true
+  - type: input
+    id: network
+    attributes:
+      label: 网络环境（可选）
+      description: 运营商/地区、Wi-Fi 或移动数据、是否代理、连通性诊断三层结果与“当前启用方式”。
+      placeholder: 例如：中国大陆某运营商 5G；DNS 通过 / TCP 443 超时 / HTTPS 未执行；自动选中 xxx
+  - type: dropdown
+    id: area
+    attributes:
+      label: 功能区域
+      options:
+        - 首次配置 / 连通性诊断
+        - 加速源探测 / 设置
+        - 首页推荐 / 发现页
+        - 项目详情 / README / Release
+        - 链接转换
+        - 下载 / 通知 / 安装
+        - 主题 / UI / 无障碍
+        - 账号 / PAT / 我的仓库
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 日志、截图或补充信息（可选）
+      description: 请先打码 PAT、Token 路径、私有仓库名和账号信息。可附 `adb logcat`、录屏或浅色/暗色截图。
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，没有找到相同问题。
+          required: true
+        - label: 我已移除日志、截图和链接中的所有 PAT / Token / 私有仓库信息。
+          required: true
+        - label: 这不是安全漏洞报告；若是漏洞，我会按 SECURITY.md 私下报告。
+          required: true

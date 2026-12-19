@@ -1,0 +1,56 @@
+name: Feature Request / 功能建议
+description: 提出符合“免费、开源、本地优先、Android 原生”定位的新功能或改进。
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先描述**要解决的问题**，再描述希望的方案。请不要粘贴任何 PAT、私有仓库信息或未公开的漏洞细节。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 现在哪里不方便、缺失或不合理？谁会遇到这个问题？
+      placeholder: 例如：在弱网下暂停下载后，列表里看不出哪些字节已经保存在本地。
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 建议的方案
+      description: 描述期望行为、交互或数据流；不必写完整实现。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+      placeholder: 是否有其他实现方式？为什么不选它们？
+  - type: dropdown
+    id: area
+    attributes:
+      label: 相关区域
+      options:
+        - 首次配置 / 连通性诊断
+        - 加速源探测 / 设置
+        - 首页推荐 / 发现页
+        - 项目详情 / README / Release
+        - 链接转换
+        - 下载 / 通知 / 安装
+        - 主题 / UI / 无障碍
+        - 账号 / PAT / 我的仓库
+        - 文档 / 构建 / 发布
+        - 其他
+    validations:
+      required: true
+  - type: checkboxes
+    id: fit
+    attributes:
+      label: 项目定位确认
+      options:
+        - label: 该建议不依赖付费 API、付费加速服务或云端账号，且不需要强制 GitHub 登录。
+          required: true
+        - label: 我理解所有加速源可用性必须来自运行时探测，不能把某个源写死为可用。
+          required: true
+        - label: 我愿意遵守 CODE_OF_CONDUCT.md，并可在需要时提交 PR 或测试结果。
+          required: true

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- APK files: Android/data/<package>/files/Download/StarAtlas/ -->
+    <external-files-path
+        name="apk_downloads"
+        path="Download/StarAtlas/" />
+    <!-- Android 7-9 public Downloads fallback, exposed read-only through FileProvider. -->
+    <external-path
+        name="legacy_public_downloads"
+        path="Download/StarAtlas/" />
+</paths>
