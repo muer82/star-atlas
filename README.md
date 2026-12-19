@@ -38,7 +38,7 @@
 |---|---|
 | 包名 | `dev.staratlas.github` |
 | 版本 | `0.1.0`（versionCode 1） |
-| 下载 | 从仓库的 **Releases** 页面下载（推送 `v*` 标签后由工作流附加 Debug APK 与 SHA-256）；或按“构建”自行生成 |
+| 下载 | 从仓库的 **发布** 页面下载（推送 `v*` 标签后由工作流附加 Debug APK 与 SHA-256）；或按“构建”自行生成 |
 | minSdk / targetSdk / compileSdk | 24 / 35 / 35 |
 | 技术栈 | Kotlin 2.0.21、Jetpack Compose（Material 3）、MVVM + Repository + StateFlow、Room、DataStore Preferences、EncryptedSharedPreferences、OkHttp 4.12、kotlinx.serialization、Coil |
 | 协议 | Apache License 2.0（见 [LICENSE](LICENSE)） |
@@ -491,8 +491,6 @@ Gradle Wrapper 固定为 **Gradle 8.9**。`gradle/wrapper/gradle-wrapper.propert
 - Bug / 功能建议请使用仓库的 Issue 表单；提交 PR 时请使用自动加载的模板并勾选验证清单。
 - CI（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）在每次 push 与 PR 上运行单元测试、Lint 和 Debug 构建；Dependabot 每周检查 Gradle 依赖与 GitHub Actions。
 - 维护者发布步骤、仓库描述/主题标签、社交预览、Actions 权限、分支保护与首版 Release 清单见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
-
-## 许可证与声明
 
 ## 许可证与声明
 
