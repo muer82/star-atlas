@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-lint-build:
+    name: Unit tests, lint and debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # GitHub-hosted Ubuntu runners already ship the Android SDK. The old
+      # android-actions/setup-android@v3 action tries `sdkmanager tools`, which no
+      # longer exists in current command-line tools, so locate sdkmanager directly.
+      - name: Locate preinstalled Android SDK tools
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}" >> "$GITHUB_ENV"
+          if ! command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort | tail -n 1)"
+            test -n "$SDKMANAGER" && test -x "$SDKMANAGER"
+            echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          fi
+
+      - name: Install Android 35 packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      # The committed wrapper points at a China-friendly mirror. GitHub-hosted runners
+      # can fetch the official distribution directly, so use it for CI and releases.
+      - name: Use official Gradle distribution in CI
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("gradle/wrapper/gradle-wrapper.properties")
+          text = path.read_text(encoding="utf-8")
+          path.write_text(
+              text.replace("mirrors.cloud.tencent.com/gradle", "services.gradle.org/distributions"),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make wrapper executable
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: >-
+          ./gradlew
+          :core:model:test
+          :core:network:testDebugUnitTest
+          :core:data:testDebugUnitTest
+          :feature:download:testDebugUnitTest
+          --console=plain
+
+      - name: Run Android lint
+        run: ./gradlew :app:lintDebug --console=plain
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - name: Generate checksum
+        run: sha256sum app/build/outputs/apk/debug/app-debug.apk > app/build/outputs/apk/debug/app-debug.apk.sha256
+
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StarAtlas-debug-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/app-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
