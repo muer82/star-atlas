@@ -56,8 +56,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK tools
-        uses: android-actions/setup-android@v3
+      # GitHub-hosted Ubuntu runners already ship the Android SDK. The old
+      # android-actions/setup-android@v3 action tries `sdkmanager tools`, which no
+      # longer exists in current command-line tools, so locate sdkmanager directly.
+      - name: Locate preinstalled Android SDK tools
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}" >> "$GITHUB_ENV"
+          if ! command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort | tail -n 1)"
+            test -n "$SDKMANAGER" && test -x "$SDKMANAGER"
+            echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          fi
 
       - name: Install Android 35 packages
         run: |
