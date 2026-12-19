@@ -494,7 +494,5 @@ Gradle Wrapper 固定为 **Gradle 8.9**。`gradle/wrapper/gradle-wrapper.propert
 
 ## 许可证与声明
 
-## 许可证与声明
-
 本项目以 [Apache License 2.0](LICENSE) 发布，版权与第三方声明见 [NOTICE](NOTICE)。第三方依赖（AndroidX、Compose、Kotlin、OkHttp、Room、DataStore、Coil 等）遵循各自许可证；其版权与许可归各自作者所有。  
 “GitHub”是 GitHub, Inc. 的商标；本项目为非官方独立客户端，不暗示任何背书或关联。使用本项目访问 GitHub 或第三方公益前缀时，请遵守相应服务条款及当地法律法规。
