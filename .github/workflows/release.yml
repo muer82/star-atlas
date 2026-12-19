@@ -108,7 +108,9 @@ jobs:
       - name: Create annotated tag if missing
         run: |
           if ! git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" >/dev/null; then
-            git tag -a "${RELEASE_TAG}" -m "StarAtlas ${RELEASE_TAG#v}"
+            git -c user.name="StarAtlas contributors" \
+                -c user.email="staratlas@users.noreply.github.com" \
+                tag -a "${RELEASE_TAG}" -m "StarAtlas ${RELEASE_TAG#v}"
             git push origin "refs/tags/${RELEASE_TAG}"
           fi
 
