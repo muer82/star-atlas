@@ -1,0 +1,125 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create or update (must start with v, e.g. v0.1.0)'
+        required: true
+        default: 'v0.1.0'
+        type: string
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  build-and-release:
+    name: Build and publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # GitHub-hosted Ubuntu runners already ship the Android SDK. Locate the
+      # current command-line tools instead of using the deprecated `tools` package.
+      - name: Locate preinstalled Android SDK tools
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}" >> "$GITHUB_ENV"
+          if ! command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort | tail -n 1)"
+            test -n "$SDKMANAGER" && test -x "$SDKMANAGER"
+            echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          fi
+
+      - name: Install Android 35 packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Use official Gradle distribution in CI
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("gradle/wrapper/gradle-wrapper.properties")
+          text = path.read_text(encoding="utf-8")
+          path.write_text(
+              text.replace("mirrors.cloud.tencent.com/gradle", "services.gradle.org/distributions"),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make wrapper executable
+        run: chmod +x gradlew
+
+      - name: Validate release tag
+        run: |
+          case "$RELEASE_TAG" in
+            v*) ;;
+            *) echo "::error::Release tag must start with 'v': $RELEASE_TAG"; exit 1 ;;
+          esac
+
+      - name: Run tests, lint and build
+        run: >-
+          ./gradlew
+          :core:model:test
+          :core:network:testDebugUnitTest
+          :core:data:testDebugUnitTest
+          :feature:download:testDebugUnitTest
+          :app:lintDebug
+          :app:assembleDebug
+          --console=plain
+
+      # This workflow intentionally publishes the debug-signed, directly installable APK.
+      # For a store-ready signed build, configure your own release signingConfig locally and
+      # keep the keystore and passwords out of the repository and out of workflow logs.
+      - name: Prepare release assets
+        run: |
+          mkdir -p release
+          APK_NAME="StarAtlas-${RELEASE_TAG}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "release/${APK_NAME}"
+          cd release
+          sha256sum "${APK_NAME}" > "${APK_NAME}.sha256"
+          ls -lh
+
+      - name: Create annotated tag if missing
+        run: |
+          if ! git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" >/dev/null; then
+            git tag -a "${RELEASE_TAG}" -m "StarAtlas ${RELEASE_TAG#v}"
+            git push origin "refs/tags/${RELEASE_TAG}"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: StarAtlas ${{ env.RELEASE_TAG }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+          files: release/*
+          fail_on_unmatched_files: true
+          prerelease: ${{ contains(env.RELEASE_TAG, '-rc') || contains(env.RELEASE_TAG, '-beta') || contains(env.RELEASE_TAG, '-alpha') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
